@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALIA — prueba de logotipos SVG</title>
+<style>
+  :root { --navy: #082340; --ink: #1A426D; --line: #E3E8EE; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2733; background: #F4F6F9; }
+  header { padding: 32px 40px 8px; }
+  h1 { margin: 0 0 4px; font-size: 22px; color: var(--ink); }
+  header p { margin: 0; color: #5b6878; max-width: 70ch; }
+  .controls { display: flex; gap: 16px; flex-wrap: wrap; padding: 16px 40px; align-items: center; }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  section { margin: 0 40px 40px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  section > h2 { margin: 0; padding: 14px 20px; font-size: 15px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
+  section > h2 code { font-weight: 400; color: #5b6878; }
+  .bgs { display: grid; grid-template-columns: 1fr 1fr; }
+  .bg { padding: 20px; overflow-x: auto; }
+  .bg.white { background: #fff; }
+  .bg.navy { background: var(--navy); color: #c8d3e0; }
+  .bg h3 { margin: 0 0 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+  .row { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  .cell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .cell small { font: 11px ui-monospace, monospace; opacity: .6; }
+  .cell img { display: block; }
+  .big { margin-top: 24px; }
+  body.guides .cell img { outline: 1px dashed rgba(225, 29, 72, .7); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 20px; }
+  .sw { display: flex; gap: 8px; align-items: center; font: 12px ui-monospace, monospace; }
+  .sw i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(0,0,0,.12); }
+  .overlay { position: relative; }
+  .overlay img { display: block; width: 100%; height: auto; }
+  .overlay img.svg { position: absolute; mix-blend-mode: difference; }
+  .ov-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+  .ov-wrap p { margin: 8px 0 0; font-size: 12px; color: #5b6878; }
+  @media (max-width: 900px) { .bgs, .ov-wrap { grid-template-columns: 1fr; } section, header, .controls { margin-left: 12px; margin-right: 12px; padding-left: 12px; padding-right: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VALIA: prueba de logotipos SVG</h1>
+  <p>Cada SVG sobre fondo blanco y sobre el azul exacto de la versión oscura (<code>#082340</code>), a 24, 64, 200 y 600&nbsp;px. En el isotipo el tamaño es la <b>altura</b>; en los logotipos es el <b>ancho</b>. Abajo, el SVG superpuesto al PNG original para comprobar la alineación.</p>
+</header>
+
+<div class="controls">
+  <label><input type="checkbox" id="guides"> Mostrar caja (viewBox) de cada SVG</label>
+</div>
+
+<div id="grid"></div>
+
+<section>
+  <h2>Paleta extraída <code>de los PNG originales</code></h2>
+  <div class="swatches" id="swatches"></div>
+</section>
+
+<section>
+  <h2>Superposición sobre el original <code>modo «difference»: negro = coincide</code></h2>
+  <div class="ov-wrap">
+    <div>
+      <div class="overlay" id="ov-dark"><img src="../assets/logo-dark.png" alt="Original oscuro"></div>
+      <p>valia-logo-dark.svg sobre assets/logo-dark.png</p>
+    </div>
+    <div>
+      <div class="overlay" id="ov-light"><img src="../assets/logo-light.png" alt="Original claro"></div>
+      <p>valia-logo-tagline.svg sobre assets/logo-light.png</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const FILES = [
+  { file: 'valia-icon.svg',         title: 'Isotipo',              dim: 'height' },
+  { file: 'valia-logo-dark.svg',    title: 'Logo para fondo oscuro', dim: 'width' },
+  { file: 'valia-logo-light.svg',   title: 'Logo para fondo claro',  dim: 'width' },
+  { file: 'valia-logo-tagline.svg', title: 'Logo con tagline',     dim: 'width' },
+];
+const SMALL = [24, 64, 200], LARGE = 600;
+const grid = document.getElementById('grid');
+
+function cell(f, size) {
+  const c = document.createElement('div'); c.className = 'cell';
+  const img = new Image(); img.src = f.file; img.alt = f.title + ' ' + size + 'px';
+  img.style[f.dim] = size + 'px';
+  const s = document.createElement('small'); s.textContent = size + 'px';
+  c.append(img, s); return c;
+}
+
+for (const f of FILES) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${f.title} <code>${f.file}</code></h2><div class="bgs"></div>`;
+  for (const bg of [['white', 'Fondo blanco'], ['navy', 'Fondo #082340']]) {
+    const box = document.createElement('div'); box.className = 'bg ' + bg[0];
+    box.innerHTML = `<h3>${bg[1]}</h3>`;
+    const row = document.createElement('div'); row.className = 'row';
+    SMALL.forEach(s => row.append(cell(f, s)));
+    const big = document.createElement('div'); big.className = 'row big';
+    big.append(cell(f, LARGE));
+    box.append(row, big); sec.querySelector('.bgs').append(box);
+  }
+  grid.append(sec);
+}
+
+const SW = [['Fondo oscuro', '#082340'], ['Texto (oscuro)', '#FFFCF7'], ['Texto / línea (claro)', '#1A426D'],
+  ['Barra 1 (oscuro)', '#85BEF1'], ['Barra 2 (oscuro)', '#295882'], ['Barra 1 (claro)', '#99C9F3'],
+  ['Barra 3 (amarilla)', '#E2CA64'], ['VALIA Lab, barra media', '#396E96']];
+document.getElementById('swatches').innerHTML =
+  SW.map(([n, c]) => `<span class="sw"><i style="background:${c}"></i>${c}<span style="opacity:.6">${n}</span></span>`).join('');
+
+document.getElementById('guides').onchange = e => document.body.classList.toggle('guides', e.target.checked);
+
+// Superposición: posición del logo medida en los PNG de 2240×1260 (origen = barra más alta).
+// viewBox de cada SVG copiado aquí para que funcione también abriendo el archivo con file://
+function overlay(id, file, [vx, vy, vw, vh], ox, oy, scale) {
+  const img = new Image(); img.className = 'svg'; img.src = file;
+  const W = 2240, H = 1260;
+  Object.assign(img.style, {
+    left: (ox + vx * scale) / W * 100 + '%', top: (oy + vy * scale) / H * 100 + '%',
+    width: vw * scale / W * 100 + '%', height: vh * scale / H * 100 + '%',
+  });
+  document.getElementById(id).append(img);
+}
+overlay('ov-dark', 'valia-logo-dark.svg', [0, 0, 884.5, 140], 660, 560, 1);
+overlay('ov-light', 'valia-logo-tagline.svg', [-455.65, -20, 1795.8, 440], 625, 553, 989 / 884.5);
+</script>
+</body>
+</html>

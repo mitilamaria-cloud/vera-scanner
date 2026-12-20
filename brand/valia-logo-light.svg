@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884.5 140" width="884.5" height="140" role="img" aria-label="VALIA">
+  <title>VALIA</title>
+  <rect x="0" y="56" width="60" height="84" rx="8" fill="#99C9F3"/>
+  <rect x="68.75" y="24" width="60" height="116" rx="8" fill="#1A426D"/>
+  <rect x="137.5" y="0" width="60" height="140" rx="8" fill="#E2CA64"/>
+  <g fill="#1A426D" fill-rule="evenodd">
+    <path transform="translate(247 16)" d="M0 0H11.6L54 95.6L96.4 0H108L59.75 110H48.25Z"/>
+    <path transform="translate(397.8 16)" d="M0 110L50 0H60.5L110.5 110H99.2L86.33 81H24.17L11.3 110ZM55.25 11L82.1 71.4H28.4Z"/>
+    <path transform="translate(568.8 16)" d="M0 0H11V100H72.4V110H0Z"/>
+    <path transform="translate(702.5 16)" d="M0 0H11V110H0Z"/>
+    <path transform="translate(774 16)" d="M0 110L50 0H60.5L110.5 110H99.2L86.33 81H24.17L11.3 110ZM55.25 11L82.1 71.4H28.4Z"/>
+  </g>
+</svg>
