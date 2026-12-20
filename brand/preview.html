@@ -70,6 +70,10 @@
       <div class="overlay" id="ov-lab"><img src="../assets/logo-lab.png" alt="Original VALIA Lab"></div>
       <p>valia-lab.svg sobre assets/logo-lab.png</p>
     </div>
+    <div>
+      <div class="overlay" id="ov-quality"><img src="../assets/logo-quality.png" alt="Original VALIA Quality"></div>
+      <p>valia-quality.svg sobre assets/logo-quality.png</p>
+    </div>
   </div>
 </section>
 
@@ -80,6 +84,7 @@ const FILES = [
   { file: 'valia-logo-light.svg',   title: 'Logo para fondo claro',  dim: 'width' },
   { file: 'valia-logo-tagline.svg', title: 'Logo con tagline',     dim: 'width' },
   { file: 'valia-lab.svg',          title: 'VALIA Lab',            dim: 'width' },
+  { file: 'valia-quality.svg',      title: 'VALIA Quality',        dim: 'width' },
 ];
 const SMALL = [24, 64, 200], LARGE = 600;
 const grid = document.getElementById('grid');
@@ -128,6 +133,7 @@ function overlay(id, file, [vx, vy, vw, vh], ox, oy, scale) {
 }
 overlay('ov-dark', 'valia-logo-dark.svg', [0, 0, 884.5, 140], 660, 560, 1);
 overlay('ov-lab', 'valia-lab.svg', [0, -62, 1175, 232], 465, 607 - 140 * 0.97, 0.97);
+overlay('ov-quality', 'valia-quality.svg', [0, -55, 1332, 260], 306, 711 - 140 * 1.127, 1.127);
 overlay('ov-light', 'valia-logo-tagline.svg', [-455.65, -20, 1795.8, 440], 625, 553, 989 / 884.5);
 </script>
 </body>

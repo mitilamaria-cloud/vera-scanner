@@ -46,6 +46,12 @@ LAB_SCALE, LAB_X0, LAB_BASE = 0.97, 465, 607   # escala px->u, borde izq. barras
 LAB_TEXT_X = 234.5                               # en Lab el texto está más cerca del isotipo
 LAB_CROP, LAB_UPSCALE = (1300, 395, 1620, 650), 6  # zona de la caligrafía "Lab"
 
+# ---------- VALIA Quality (medido en logo-quality.png) ----------
+QUALITY = dict(b1="#295882", b2="#E2CA64", b3="#E2CA64", text="#1A426D", script="#E2CA64")
+Q_SCALE, Q_X0, Q_BASE = 1.127, 306, 711
+Q_TEXT_X = 239                                   # también más cerca del isotipo que en el logo base
+Q_CROP = (1330, 485, 1815, 790)                  # zona de la caligrafía "Quality"
+
 
 def fmt(v):
     return ("%.2f" % v).rstrip("0").rstrip(".")
@@ -99,23 +105,26 @@ def tagline_path(font_path):
     return pen.getCommands(), left, s
 
 
-def lab_script_path():
-    """Vectoriza la caligrafía "Lab" de assets/logo-lab.png con potrace (pip install potracer)."""
+def script_path(png, crop, ink_hex, scale, bars_x0, bars_base, U=LAB_UPSCALE):
+    """Vectoriza una caligrafía de assets/<png> con potrace (pip install potracer).
+
+    crop: zona en px del PNG; scale/bars_x0/bars_base ubican el PNG en unidades del logo."""
     import numpy as np, potrace
     from PIL import Image
-    X0, Y0, X1, Y1 = LAB_CROP; U = LAB_UPSCALE
-    img = Image.open(os.path.join(OUT, "..", "assets", "logo-lab.png")).convert("RGB")
-    px = np.array(img.crop(LAB_CROP)).astype(float)
-    ink, white = np.array([26, 66, 109.]), np.array([255, 255, 255.])
+    X0, Y0, X1, Y1 = crop
+    img = Image.open(os.path.join(OUT, "..", "assets", png)).convert("RGB")
+    px = np.array(img.crop(crop)).astype(float)
+    ink = np.array([int(ink_hex[i:i + 2], 16) for i in (1, 3, 5)], float)
+    white = np.array([255, 255, 255.])
     cov = np.clip(((white - px) @ (white - ink)) / ((white - ink) @ (white - ink)), 0, 1)
     big = Image.fromarray((cov * 255).astype(np.uint8)).resize(((X1 - X0) * U, (Y1 - Y0) * U), Image.LANCZOS)
     # potracer traza las zonas False del bitmap, por eso la máscara va invertida
     plist = potrace.Bitmap(np.array(big) / 255 <= 0.5).trace(
         turdsize=20, alphamax=1.0, opticurve=True, opttolerance=0.2)
-    y0 = LAB_BASE - ICON_H * LAB_SCALE
+    y0 = bars_base - ICON_H * scale
 
     def P(pt):
-        return "%s %s" % (fmt((X0 + pt.x / U - LAB_X0) / LAB_SCALE), fmt((Y0 + pt.y / U - y0) / LAB_SCALE))
+        return "%s %s" % (fmt((X0 + pt.x / U - bars_x0) / scale), fmt((Y0 + pt.y / U - y0) / scale))
     d = []
     for curve in plist:
         d.append("M" + P(curve.start_point))
@@ -153,12 +162,21 @@ def main():
 
     lab_file = os.path.join(OUT, "valia-lab.svg")
     try:
-        lab_d = lab_script_path()
+        lab_d = script_path("logo-lab.png", LAB_CROP, LAB["text"], LAB_SCALE, LAB_X0, LAB_BASE)
     except ImportError:
         lab_d = re.search(r'id="lab"[^>]*? d="([^"]+)"', open(lab_file).read()).group(1)
     body = icon_shapes(LAB) + wordmark(LAB["text"], LAB_TEXT_X) + [
         '<path id="lab" fill="%s" fill-rule="evenodd" d="%s"/>' % (LAB["text"], lab_d)]
     files["valia-lab.svg"] = svg((0, -62, 1175, 232), body, "VALIA Lab")
+
+    q_file = os.path.join(OUT, "valia-quality.svg")
+    try:
+        q_d = script_path("logo-quality.png", Q_CROP, QUALITY["script"], Q_SCALE, Q_X0, Q_BASE)
+    except ImportError:
+        q_d = re.search(r'id="quality"[^>]*? d="([^"]+)"', open(q_file).read()).group(1)
+    body = icon_shapes(QUALITY) + wordmark(QUALITY["text"], Q_TEXT_X) + [
+        '<path id="quality" fill="%s" fill-rule="evenodd" d="%s"/>' % (QUALITY["script"], q_d)]
+    files["valia-quality.svg"] = svg((0, -55, 1332, 260), body, "VALIA Quality")
 
     for name, content in files.items():
         with open(os.path.join(OUT, name), "w") as fh:
