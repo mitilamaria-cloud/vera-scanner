@@ -40,6 +40,12 @@ LINE = dict(x=57.6, y=208.4, w=769.3, h=11.6)
 TAGLINE = "The platform that brings both modules together."
 TAG_INK_W, TAG_BASELINE = 1755.8, 390.9
 
+# ---------- VALIA Lab (medido en logo-lab.png) ----------
+LAB = dict(b1="#1A426D", b2="#396E96", b3="#85BEF1", text="#1A426D")
+LAB_SCALE, LAB_X0, LAB_BASE = 0.97, 465, 607   # escala px->u, borde izq. barras, base barras
+LAB_TEXT_X = 234.5                               # en Lab el texto está más cerca del isotipo
+LAB_CROP, LAB_UPSCALE = (1300, 395, 1620, 650), 6  # zona de la caligrafía "Lab"
+
 
 def fmt(v):
     return ("%.2f" % v).rstrip("0").rstrip(".")
@@ -53,11 +59,11 @@ def icon_shapes(c):
     return out
 
 
-def wordmark(color):
+def wordmark(color, text_x=TEXT_X):
     d = []
     for ch, x in LETTERS:
         path, _ = GLYPHS[ch]
-        d.append('<path transform="translate(%s %s)" d="%s"/>' % (fmt(TEXT_X + x), TEXT_Y, path))
+        d.append('<path transform="translate(%s %s)" d="%s"/>' % (fmt(text_x + x), TEXT_Y, path))
     return ['<g fill="%s" fill-rule="evenodd">' % color] + ["  " + p for p in d] + ["</g>"]
 
 
@@ -93,6 +99,35 @@ def tagline_path(font_path):
     return pen.getCommands(), left, s
 
 
+def lab_script_path():
+    """Vectoriza la caligrafía "Lab" de assets/logo-lab.png con potrace (pip install potracer)."""
+    import numpy as np, potrace
+    from PIL import Image
+    X0, Y0, X1, Y1 = LAB_CROP; U = LAB_UPSCALE
+    img = Image.open(os.path.join(OUT, "..", "assets", "logo-lab.png")).convert("RGB")
+    px = np.array(img.crop(LAB_CROP)).astype(float)
+    ink, white = np.array([26, 66, 109.]), np.array([255, 255, 255.])
+    cov = np.clip(((white - px) @ (white - ink)) / ((white - ink) @ (white - ink)), 0, 1)
+    big = Image.fromarray((cov * 255).astype(np.uint8)).resize(((X1 - X0) * U, (Y1 - Y0) * U), Image.LANCZOS)
+    # potracer traza las zonas False del bitmap, por eso la máscara va invertida
+    plist = potrace.Bitmap(np.array(big) / 255 <= 0.5).trace(
+        turdsize=20, alphamax=1.0, opticurve=True, opttolerance=0.2)
+    y0 = LAB_BASE - ICON_H * LAB_SCALE
+
+    def P(pt):
+        return "%s %s" % (fmt((X0 + pt.x / U - LAB_X0) / LAB_SCALE), fmt((Y0 + pt.y / U - y0) / LAB_SCALE))
+    d = []
+    for curve in plist:
+        d.append("M" + P(curve.start_point))
+        for seg in curve.segments:
+            if seg.is_corner:
+                d.append("L%sL%s" % (P(seg.c), P(seg.end_point)))
+            else:
+                d.append("C%s %s %s" % (P(seg.c1), P(seg.c2), P(seg.end_point)))
+        d.append("Z")
+    return "".join(d)
+
+
 def main():
     files = {}
     files["valia-icon.svg"] = svg((0, 0, ICON_W, ICON_H), icon_shapes(DARK), "VALIA")
@@ -105,7 +140,7 @@ def main():
     if len(sys.argv) > 1:
         d, left, _ = tagline_path(sys.argv[1])
     else:
-        d = re.search(r'id="tagline" d="([^"]+)"', open(tag_file).read()).group(1)
+        d = re.search(r'id="tagline"[^>]*? d="([^"]+)"', open(tag_file).read()).group(1)
         left = LOGO_W / 2 - TAG_INK_W / 2
     pad = 20
     vb = (left - pad, -pad, TAG_INK_W + 2 * pad, 420 + 2 * pad - pad)
@@ -115,6 +150,15 @@ def main():
         '<path id="tagline" fill="%s" d="%s"/>' % (LIGHT["text"], d),
     ]
     files["valia-logo-tagline.svg"] = svg(vb, body, "VALIA — The platform that brings both modules together.")
+
+    lab_file = os.path.join(OUT, "valia-lab.svg")
+    try:
+        lab_d = lab_script_path()
+    except ImportError:
+        lab_d = re.search(r'id="lab"[^>]*? d="([^"]+)"', open(lab_file).read()).group(1)
+    body = icon_shapes(LAB) + wordmark(LAB["text"], LAB_TEXT_X) + [
+        '<path id="lab" fill="%s" fill-rule="evenodd" d="%s"/>' % (LAB["text"], lab_d)]
+    files["valia-lab.svg"] = svg((0, -62, 1175, 232), body, "VALIA Lab")
 
     for name, content in files.items():
         with open(os.path.join(OUT, name), "w") as fh:
